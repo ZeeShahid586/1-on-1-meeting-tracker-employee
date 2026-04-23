@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>1-on-1 Meeting Tracker | Employee Progress Web App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #e9eef3;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            padding: 2rem 1.5rem;
+            color: #1a2c3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* header & actions */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 1rem;
+        }
+        .title-section h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e4668, #2c628f);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+        }
+        .title-section p {
+            color: #4a627a;
+            margin-top: 0.25rem;
+            font-size: 0.9rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #cbd5e1;
+            padding: 0.5rem 1.1rem;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+            background-color: #f8fafc;
+            color: #1e4668;
+        }
+        .btn-primary {
+            background: #1e4668;
+            border-color: #1e4668;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #0f3552;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .btn:hover {
+            background-color: #ffffff;
+            border-color: #94a3b8;
+            transform: translateY(-1px);
+        }
+        .btn-outline {
+            border-color: #cbd5e1;
+        }
+
+        /* main card */
+        .meeting-card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            transition: all 0.2s;
+        }
+
+        /* meta row */
+        .meta-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            background: #f9fbfd;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid #e2edf2;
+        }
+        .meta-item {
+            flex: 1;
+            min-width: 180px;
+        }
+        .meta-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #5b7c99;
+        }
+        .meta-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #0f2b3f;
+            margin-top: 0.2rem;
+            border-bottom: 1px dashed #cbd5e1;
+            display: inline-block;
+            padding-bottom: 2px;
+        }
+
+        /* tasks table style */
+        .tasks-section {
+            padding: 1.8rem 2rem;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e3a5f;
+        }
+        .tasks-table-wrapper {
+            overflow-x: auto;
+        }
+        .tasks-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .tasks-table th {
+            text-align: left;
+            padding: 0.9rem 0.8rem;
+            background-color: #f1f5f9;
+            font-weight: 600;
+            color: #254e6b;
+            border-bottom: 1px solid #dce5ec;
+        }
+        .tasks-table td {
+            padding: 0.9rem 0.8rem;
+            border-bottom: 1px solid #eef2f8;
+            vertical-align: top;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .status-completed { background: #dff9e6; color: #1e6f3f; }
+        .status-progress { background: #fff0db; color: #b45f06; }
+        .status-notstarted { background: #ffe6e5; color: #b91c1c; }
+        textarea, input:not([type="checkbox"]), select {
+            width: 100%;
+            padding: 0.6rem;
+            border-radius: 14px;
+            border: 1px solid #cfdfed;
+            font-family: inherit;
+            font-size: 0.85rem;
+            background: #fefefe;
+            transition: 0.1s;
+        }
+        textarea:focus, select:focus, input:focus {
+            outline: none;
+            border-color: #1e4668;
+            box-shadow: 0 0 0 2px rgba(30,70,104,0.2);
+        }
+        .notes-cell textarea {
+            min-width: 160px;
+            resize: vertical;
+        }
+
+        /* blocker & feedback sections */
+        .feedback-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            padding: 1.8rem 2rem;
+            background: #ffffff;
+            border-bottom: 1px solid #eef2f6;
+        }
+        .feedback-card {
+            flex: 1;
+            min-width: 240px;
+        }
+        .feedback-card h4 {
+            font-weight: 600;
+            margin-bottom: 0.7rem;
+            font-size: 1rem;
+            color: #1f4e6e;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .action-summary {
+            padding: 1.8rem 2rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.8rem;
+            background: #fafdff;
+        }
+        .action-col {
+            flex: 1;
+        }
+        .performance-col {
+            flex: 1;
+        }
+        hr {
+            margin: 0 2rem;
+            border: 0;
+            border-top: 1px solid #e2edf2;
+        }
+
+        /* footer & status */
+        .footer-actions {
+            padding: 1.2rem 2rem 2rem 2rem;
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            background: white;
+        }
+        .alert {
+            background: #eef2ff;
+            border-radius: 20px;
+            padding: 0.7rem 1rem;
+            font-size: 0.8rem;
+            color: #1e4668;
+        }
+        @media (max-width: 780px) {
+            body { padding: 1rem; }
+            .meta-grid, .feedback-grid, .action-summary, .tasks-section { padding: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title-section">
+            <h1>📋 1-on-1 Meeting Tracker</h1>
+            <p>Employee progress tracking • weekly one-on-one template • fully editable</p>
+        </div>
+        <div class="action-buttons">
+            <button class="btn" id="resetBtn">⟳ Reset to sample</button>
+            <button class="btn btn-primary" id="exportExcelBtn">📎 Export as CSV (Excel)</button>
+            <button class="btn" id="copyDocBtn">📄 Copy for Google Docs</button>
+        </div>
+    </div>
+
+    <div class="meeting-card" id="meetingApp">
+        <!-- Meta info (editable) -->
+        <div class="meta-grid">
+            <div class="meta-item">
+                <div class="meta-label">EMPLOYEE NAME</div>
+                <input type="text" id="empName" value="Jordan Lee" class="meta-value" style="border:none; background:transparent; font-weight:600; font-size:1.2rem; padding-left:0; width:100%;">
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">MEETING DATE</div>
+                <input type="date" id="meetingDate" value="2026-04-18" style="font-weight:600; font-size:1rem; border:1px solid #e2edf2; border-radius: 14px; padding: 0.3rem 0.6rem;">
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">ROLE</div>
+                <input type="text" id="role" value="Frontend Developer" style="font-weight:500;">
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">MANAGER</div>
+                <input type="text" id="managerName" value="Taylor Chen" style="font-weight:500;">
+            </div>
+        </div>
+
+        <!-- Tasks table with progress status & notes per task -->
+        <div class="tasks-section">
+            <div class="section-title">📌 Task Progress Tracking <span style="font-size:0.8rem; font-weight:normal;">(click status to edit, notes editable)</span></div>
+            <div class="tasks-table-wrapper">
+                <table class="tasks-table" id="tasksTable">
+                    <thead>
+                        <tr><th style="width:35%">Task Description</th><th style="width:18%">Progress Status</th><th style="width:47%">Notes / Comments</th></tr>
+                    </thead>
+                    <tbody id="tasksBody">
+                        <!-- dynamic rows via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Blockers & Manager feedback -->
+        <div class="feedback-grid">
+            <div class="feedback-card">
+                <h4>🚧 Blockers or Challenges</h4>
+                <textarea id="blockers" rows="3" placeholder="Describe blockers...">Delayed API response from backend team for dashboard performance fix. Documentation review stuck due to tech lead being out until Wednesday.</textarea>
+            </div>
+            <div class="feedback-card">
+                <h4>🗣️ Manager Feedback</h4>
+                <textarea id="managerFeedback" rows="3" placeholder="Manager feedback...">Great progress on the homepage and login bug. Let's prioritize the performance investigation earlier next week. Documentation should be finalized by Friday.</textarea>
+            </div>
+        </div>
+
+        <!-- Action items & overall summary -->
+        <div class="action-summary">
+            <div class="action-col">
+                <h4>📌 Action Items & Next Steps</h4>
+                <textarea id="actionItems" rows="4" placeholder="Action items...">Jordan to sync with backend lead on dashboard performance by Tuesday EOD.
+Jordan to finalize documentation and request review by Thursday.
+Taylor to unblock documentation review if tech lead remains unavailable.</textarea>
+            </div>
+            <div class="performance-col">
+                <h4>📈 Overall Performance Summary</h4>
+                <textarea id="overallSummary" rows="4" placeholder="Performance summary...">Jordan continues to deliver solid work, especially on frontend fixes. Minor delays on documentation and performance analysis, but clear plan in place. Overall performance this week: Good.</textarea>
+            </div>
+        </div>
+        <div class="footer-actions">
+            <div class="alert">✅ Editable in real time — changes auto-saved in browser. Use CSV export for Excel.</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- DEFINE TASKS with status & notes (5 example tasks filled)
+    let tasksData = [
+        { description: "Complete homepage responsive redesign", status: "Completed", notes: "Redesign approved by design team. Ready for production." },
+        { description: "Fix login page validation bug", status: "Completed", notes: "Bug fixed and tested; awaiting staging deployment." },
+        { description: "Update component library documentation", status: "In Progress", notes: "Draft ready; needs final review from tech lead." },
+        { description: "Investigate performance drop on dashboard", status: "Not Started", notes: "Will start after Tuesday’s standup." },
+        { description: "Prepare code review for checkout module", status: "In Progress", notes: "Code reviewed by peer; one minor refactor suggested." }
+    ];
+
+    // Helper: render tasks table
+    function renderTasksTable() {
+        const tbody = document.getElementById('tasksBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+        tasksData.forEach((task, idx) => {
+            const row = tbody.insertRow();
+            // Task description cell (editable content)
+            const descCell = row.insertCell(0);
+            const descInput = document.createElement('input');
+            descInput.type = 'text';
+            descInput.value = task.description;
+            descInput.style.width = '100%';
+            descInput.style.padding = '6px 8px';
+            descInput.style.borderRadius = '12px';
+            descInput.style.border = '1px solid #cfdfed';
+            descInput.style.fontFamily = 'inherit';
+            descInput.addEventListener('change', (e) => { tasksData[idx].description = e.target.value; });
+            descCell.appendChild(descInput);
+
+            // Status dropdown cell
+            const statusCell = row.insertCell(1);
+            const select = document.createElement('select');
+            select.style.padding = '6px';
+            select.style.borderRadius = '30px';
+            select.style.fontWeight = '500';
+            select.style.fontSize = '0.8rem';
+            select.style.backgroundColor = '#fff';
+            const statuses = ['Not Started', 'In Progress', 'Completed'];
+            statuses.forEach(stat => {
+                const option = document.createElement('option');
+                option.value = stat;
+                option.textContent = stat;
+                if (task.status === stat) option.selected = true;
+                select.appendChild(option);
+            });
+            select.addEventListener('change', (e) => { tasksData[idx].status = e.target.value; renderTasksTable(); }); // re-render to keep badge style but also keep data
+            statusCell.appendChild(select);
+            // add a small badge simulation for readability
+            const badgeSpan = document.createElement('span');
+            badgeSpan.style.marginLeft = '8px';
+            badgeSpan.style.fontSize = '0.7rem';
+            let badgeClass = '';
+            if (task.status === 'Completed') badgeClass = 'status-completed';
+            else if (task.status === 'In Progress') badgeClass = 'status-progress';
+            else badgeClass = 'status-notstarted';
+            badgeSpan.className = `status-badge ${badgeClass}`;
+            badgeSpan.innerText = task.status;
+            statusCell.appendChild(badgeSpan);
+
+            // Notes cell (textarea)
+            const notesCell = row.insertCell(2);
+            const notesTA = document.createElement('textarea');
+            notesTA.value = task.notes;
+            notesTA.rows = 2;
+            notesTA.style.width = '100%';
+            notesTA.style.resize = 'vertical';
+            notesTA.addEventListener('change', (e) => { tasksData[idx].notes = e.target.value; });
+            notesCell.appendChild(notesTA);
+        });
+    }
+
+    // collect all data from UI (tasks + fields) into an object for export
+    function gatherAllData() {
+        const empName = document.getElementById('empName').value;
+        const meetingDate = document.getElementById('meetingDate').value;
+        const role = document.getElementById('role').value;
+        const manager = document.getElementById('managerName').value;
+        const blockers = document.getElementById('blockers').value;
+        const managerFeedback = document.getElementById('managerFeedback').value;
+        const actionItems = document.getElementById('actionItems').value;
+        const overallSummary = document.getElementById('overallSummary').value;
+        return { empName, meetingDate, role, manager, blockers, managerFeedback, actionItems, overallSummary, tasks: tasksData };
+    }
+
+    // load data into fields (for reset / init)
+    function loadDataIntoUI(data) {
+        document.getElementById('empName').value = data.empName;
+        document.getElementById('meetingDate').value = data.meetingDate;
+        document.getElementById('role').value = data.role;
+        document.getElementById('managerName').value = data.manager;
+        document.getElementById('blockers').value = data.blockers;
+        document.getElementById('managerFeedback').value = data.managerFeedback;
+        document.getElementById('actionItems').value = data.actionItems;
+        document.getElementById('overallSummary').value = data.overallSummary;
+        tasksData.length = 0;
+        data.tasks.forEach(t => tasksData.push({ description: t.description, status: t.status, notes: t.notes }));
+        renderTasksTable();
+    }
+
+    // default sample data set (full realistic)
+    const defaultData = {
+        empName: "Jordan Lee",
+        meetingDate: "2026-04-18",
+        role: "Frontend Developer",
+        manager: "Taylor Chen",
+        blockers: "Delayed API response from backend team for dashboard performance fix. Documentation review stuck due to tech lead being out until Wednesday.",
+        managerFeedback: "Great progress on the homepage and login bug. Let's prioritize the performance investigation earlier next week. Documentation should be finalized by Friday.",
+        actionItems: "Jordan to sync with backend lead on dashboard performance by Tuesday EOD.\nJordan to finalize documentation and request review by Thursday.\nTaylor to unblock documentation review if tech lead remains unavailable.",
+        overallSummary: "Jordan continues to deliver solid work, especially on frontend fixes. Minor delays on documentation and performance analysis, but clear plan in place. Overall performance this week: Good.",
+        tasks: [
+            { description: "Complete homepage responsive redesign", status: "Completed", notes: "Redesign approved by design team. Ready for production." },
+            { description: "Fix login page validation bug", status: "Completed", notes: "Bug fixed and tested; awaiting staging deployment." },
+            { description: "Update component library documentation", status: "In Progress", notes: "Draft ready; needs final review from tech lead." },
+            { description: "Investigate performance drop on dashboard", status: "Not Started", notes: "Will start after Tuesday’s standup." },
+            { description: "Prepare code review for checkout module", status: "In Progress", notes: "Code reviewed by peer; one minor refactor suggested." }
+        ]
+    };
+
+    // reset to default sample
+    function resetToSample() {
+        loadDataIntoUI(defaultData);
+    }
+
+    // export to CSV (Excel-friendly) — full meeting snapshot
+    function exportToExcel() {
+        const data = gatherAllData();
+        // Build CSV rows:
+        const rows = [];
+        // header info
+        rows.push(["EMPLOYEE MEETING EXPORT", ""]);
+        rows.push(["Employee Name", data.empName]);
+        rows.push(["Meeting Date", data.meetingDate]);
+        rows.push(["Role", data.role]);
+        rows.push(["Manager", data.manager]);
+        rows.push([]);
+        rows.push(["Task", "Status", "Notes"]);
+        data.tasks.forEach(task => {
+            rows.push([task.description, task.status, task.notes]);
+        });
+        rows.push([]);
+        rows.push(["Blockers / Challenges", data.blockers]);
+        rows.push(["Manager Feedback", data.managerFeedback]);
+        rows.push(["Action Items & Next Steps", data.actionItems]);
+        rows.push(["Overall Performance Summary", data.overallSummary]);
+        rows.push([]);
+        rows.push(["Generated", new Date().toLocaleString()]);
+
+        let csvContent = rows.map(row => row.map(cell => {
+            if (typeof cell === 'string' && (cell.includes(',') || cell.includes('"'))) {
+                return `"${cell.replace(/"/g, '""')}"`;
+            }
+            return cell;
+        }).join(",")).join("\n");
+
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", `OneOnOne_${data.empName.replace(/\s/g, "_")}_${data.meetingDate}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    // Copy as formatted text for Google Docs (clean markdown-ish / plain text table)
+    function copyForGoogleDocs() {
+        const data = gatherAllData();
+        let output = `ONE-ON-ONE MEETING TEMPLATE (Employee Progress Tracking)\n`;
+        output += `==================================================\n`;
+        output += `Employee: ${data.empName}  |  Date: ${data.meetingDate}  |  Role: ${data.role}  |  Manager: ${data.manager}\n\n`;
+        output += `📌 TASKS & PROGRESS:\n`;
+        output += `--------------------------------------------------\n`;
+        data.tasks.forEach((t, idx) => {
+            output += `${idx+1}. ${t.description}  [${t.status}]\n`;
+            output += `   Notes: ${t.notes}\n`;
+        });
+        output += `\n🚧 BLOCKERS / CHALLENGES:\n${data.blockers}\n\n`;
+        output += `🗣️ MANAGER FEEDBACK:\n${data.managerFeedback}\n\n`;
+        output += `📌 ACTION ITEMS & NEXT STEPS:\n${data.actionItems}\n\n`;
+        output += `📈 OVERALL PERFORMANCE SUMMARY:\n${data.overallSummary}\n`;
+        output += `\n--- Exported from 1-on-1 Web App on ${new Date().toLocaleString()} ---`;
+        
+        navigator.clipboard.writeText(output).then(() => {
+            alert("✅ Copied to clipboard! Ready to paste into Google Docs (plain text table format).");
+        }).catch(() => {
+            alert("⚠️ Could not copy automatically, but you can manually select.");
+        });
+    }
+
+    // Auto-save to localStorage (optional, restore on page reload)
+    function saveToLocalStorage() {
+        const currentState = gatherAllData();
+        localStorage.setItem('oneonone_app_state', JSON.stringify(currentState));
+    }
+
+    function loadFromLocalStorage() {
+        const saved = localStorage.getItem('oneonone_app_state');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                // validate essential fields
+                if (parsed.empName && parsed.tasks && Array.isArray(parsed.tasks)) {
+                    loadDataIntoUI(parsed);
+                    return true;
+                }
+            } catch(e) {}
+        }
+        // otherwise load default sample
+        loadDataIntoUI(defaultData);
+        return false;
+    }
+
+    // attach event listeners for autosave on any input change
+    function attachAutoSave() {
+        const inputs = ['empName', 'meetingDate', 'role', 'managerName', 'blockers', 'managerFeedback', 'actionItems', 'overallSummary'];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', () => saveToLocalStorage());
+            if (el && el.tagName === 'INPUT' && id === 'meetingDate') el.addEventListener('change', () => saveToLocalStorage());
+        });
+        // tasks changes: after render we need to add listeners to dynamic inputs? but we save on changes inside tasksData.
+        // Also we will periodically call save after modifications in tasks: we already in renderTasksTable attach change events that modify tasksData.
+        // we can call saveToLocalStorage whenever tasksData changes: we will wrap update function.
+        const originalRender = renderTasksTable;
+        window.renderTasksTable = function() {
+            originalRender();
+            saveToLocalStorage();
+        };
+        renderTasksTable = window.renderTasksTable;
+        // override tasks mutation: after each tasks update
+        const origPush = tasksData.push;
+        // just call save after explicit resets
+    }
+
+    // override setter for tasksData changes via reset etc.
+    function monitorTasks() {
+        const handler = () => { saveToLocalStorage(); };
+        const debouncedSave = () => { setTimeout(handler, 20); };
+        // after any render we save
+        const origRender = renderTasksTable;
+        renderTasksTable = function() {
+            origRender();
+            debouncedSave();
+        };
+        window.renderTasksTable = renderTasksTable;
+    }
+
+    // final init
+    function init() {
+        loadFromLocalStorage();
+        // make sure tasks render is attached to our method
+        renderTasksTable();
+        // add listeners for all static fields
+        const allEditable = ['empName', 'meetingDate', 'role', 'managerName', 'blockers', 'managerFeedback', 'actionItems', 'overallSummary'];
+        allEditable.forEach(id => {
+            const field = document.getElementById(id);
+            if (field) field.addEventListener('input', () => saveToLocalStorage());
+            if (field && field.type === 'date') field.addEventListener('change', () => saveToLocalStorage());
+        });
+        // custom for tasks: each time tasksData is mutated via events inside render we already have update, but we also add global interval backup
+        setInterval(() => saveToLocalStorage(), 3000);
+        // Buttons
+        document.getElementById('resetBtn').addEventListener('click', () => { resetToSample(); saveToLocalStorage(); });
+        document.getElementById('exportExcelBtn').addEventListener('click', exportToExcel);
+        document.getElementById('copyDocBtn').addEventListener('click', copyForGoogleDocs);
+    }
+
+    // override tasks modification functions
+    const originalRender = renderTasksTable;
+    renderTasksTable = function() {
+        originalRender();
+        saveToLocalStorage();
+    };
+    window.renderTasksTable = renderTasksTable;
+
+    init();
+</script>
+</body>
+</html>
